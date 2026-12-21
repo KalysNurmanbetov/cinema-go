@@ -26,8 +26,8 @@ func GetBookingStatusFromString(str string) (BookingStatus, error) {
 		return BookingStatusConfirmed, nil
 	case BookingStatusExpired.value:
 		return BookingStatusExpired, nil
-	case BookingStatusConfirmed.value:
-		return BookingStatusConfirmed, nil
+	case BookingStatusCanceled.value:
+		return BookingStatusCanceled, nil
 	default:
 		return BookingStatus{}, fmt.Errorf(`cannot create booking status from "%s"`, str)
 	}
