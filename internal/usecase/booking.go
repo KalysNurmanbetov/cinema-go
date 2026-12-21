@@ -57,7 +57,7 @@ func (uc *BookingUsecase) Create(ctx context.Context, input CreateBookingInput) 
 
 		err = uc.repo.ExpireConflictingPendingBookingsBySeats(
 			txCtx,
-			booking.Id,
+			booking.ScreeningId,
 			booking.Seats,
 			now,
 		)
