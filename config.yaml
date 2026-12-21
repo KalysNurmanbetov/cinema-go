@@ -1,0 +1,12 @@
+env: dev # dev, prod
+http-server:
+  adress: "localhost:8080"
+  # timeout: "4s"
+  # idle_timout: "60s"
+postgres:
+  host: "localhost"
+  port: "5433"
+  user: "admin"
+  password: "password"
+  dbname: "cinema"
+  sslmode: "disable"
