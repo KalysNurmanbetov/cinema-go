@@ -6,6 +6,7 @@ import (
 	"cinema/internal/logger"
 	"cinema/internal/repository/postgres"
 	"cinema/internal/usecase"
+	"cinema/pkg/clock"
 	pgpkg "cinema/pkg/postgres"
 	"context"
 	"log/slog"
@@ -46,7 +47,7 @@ func main() {
 	screeningHandler.RegisterRoutes(mux)
 
 	bookingRepository := postgres.NewBookingRepository(txManager)
-	bookingUsecase := usecase.NewBookingUseCase(txManager, bookingRepository)
+	bookingUsecase := usecase.NewBookingUseCase(txManager, clock.SystemClock{}, bookingRepository)
 	bookingHandler := httpapi.NewBookingHandler(bookingUsecase)
 	bookingHandler.RegisterRoutes(mux)
 

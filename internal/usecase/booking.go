@@ -21,12 +21,13 @@ type CreateBookingInput struct {
 }
 
 type BookingUsecase struct {
-	tm   TxManager
-	repo bookingRepository
+	tm    TxManager
+	clock Clock
+	repo  bookingRepository
 }
 
-func NewBookingUseCase(tm TxManager, r bookingRepository) *BookingUsecase {
-	return &BookingUsecase{tm: tm, repo: r}
+func NewBookingUseCase(tm TxManager, clock Clock, r bookingRepository) *BookingUsecase {
+	return &BookingUsecase{tm: tm, clock: clock, repo: r}
 }
 
 func (uc *BookingUsecase) Create(ctx context.Context, input CreateBookingInput) (entity.Booking, error) {
@@ -34,7 +35,7 @@ func (uc *BookingUsecase) Create(ctx context.Context, input CreateBookingInput) 
 		return entity.Booking{}, entity.ErrBookingSeatsAreEmpty
 	}
 
-	now := time.Now().UTC()
+	now := uc.clock.Now()
 	expiresAt := now.Add(entity.BookingDuration)
 
 	slices.SortFunc(input.Seats, func(a, b entity.BookingSeat) int {
@@ -87,7 +88,7 @@ func (us BookingUsecase) Cancel(ctx context.Context, id int) error {
 }
 
 func (us *BookingUsecase) transition(ctx context.Context, id int, status entity.BookingStatus) error {
-	now := time.Now().UTC()
+	now := us.clock.Now()
 	expiredAfterPending := false
 
 	if err := us.tm.Do(ctx, func(txCtx context.Context) error {

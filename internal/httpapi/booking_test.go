@@ -16,6 +16,7 @@ import (
 	"sync"
 	"testing"
 
+	"cinema/pkg/clock"
 	pgpkg "cinema/pkg/postgres"
 
 	"github.com/jackc/pgx/v5/pgxpool"
@@ -76,7 +77,7 @@ func newTestServer(t *testing.T) (*httptest.Server, *pgxpool.Pool) {
 	txManger := pgpkg.NewTxManager(pool)
 
 	bookingRepo := postgres.NewBookingRepository(txManger)
-	bookingUsecase := usecase.NewBookingUseCase(txManger, bookingRepo)
+	bookingUsecase := usecase.NewBookingUseCase(txManger, clock.SystemClock{}, bookingRepo)
 	handler := httpapi.NewBookingHandler(bookingUsecase)
 
 	mux := http.NewServeMux()
