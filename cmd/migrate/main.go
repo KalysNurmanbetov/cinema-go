@@ -13,6 +13,8 @@ import (
 	"github.com/pressly/goose/v3"
 )
 
+const MIGRATION_PATH = "migrations"
+
 func main() {
 	cfg := config.MustLoad()
 	logger.Init(config.Dev)
@@ -27,15 +29,20 @@ func main() {
 
 	goose.SetSequential(true)
 
+	migrationPath, ok := os.LookupEnv("MIGRATION_PATH")
+	if !ok {
+		migrationPath = "migrations"
+	}
+
 	switch cmd {
 	case "up":
-		err = goose.Up(db, "migrations")
+		err = goose.Up(db, migrationPath)
 	case "down":
-		err = goose.Down(db, "mirgations")
+		err = goose.Down(db, migrationPath)
 	case "status":
-		err = goose.Status(db, "migrations")
+		err = goose.Status(db, migrationPath)
 	case "create":
-		err = goose.Create(db, os.Getenv("MIGRATION_PATH"), flag.Arg(1), "sql")
+		err = goose.Create(db, migrationPath, flag.Arg(1), "sql")
 	}
 
 	if err != nil {
